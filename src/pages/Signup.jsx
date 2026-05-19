@@ -2,6 +2,20 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Navigate } from 'react-router-dom';
 
+const normalizeRoles = (userLike) => {
+    const rawRoles = userLike?.role ?? userLike?.roles ?? userLike?.authorities ?? '';
+    const roleList = Array.isArray(rawRoles) ? rawRoles : [rawRoles];
+
+    return roleList
+        .map((role) => {
+            if (typeof role === 'string') return role;
+            if (role && typeof role === 'object' && role.authority) return role.authority;
+            return '';
+        })
+        .filter(Boolean)
+        .map((role) => role.replace(/^ROLE_/, ''));
+};
+
 export default function Signup() {
     const { signupUser, user } = useAuth();
     const navigate = useNavigate();
@@ -18,7 +32,12 @@ export default function Signup() {
     });
 
     // If already logged in, block them from signup page
-    if (user) return <Navigate to="/dashboard" replace />;
+    if (user) {
+        const roles = normalizeRoles(user);
+        if (roles.includes('ADMIN')) return <Navigate to="/admin-dashboard" replace />;
+        if (roles.includes('EMPLOYEE')) return <Navigate to="/employee-dashboard" replace />;
+        return <Navigate to="/dashboard" replace />;
+    }
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });

@@ -7,6 +7,7 @@ import Signup from './pages/Signup';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import EmployeeDashboard from './pages/EmployeeDashboard';
 function App() {
     return (
         <AuthProvider>
@@ -20,19 +21,39 @@ function App() {
                     <Route 
                         path="/dashboard" 
                         element={
-                            <ProtectedRoute>
+                            <ProtectedRoute
+                                allowedRoles={['USER']}
+                                redirectTo="/login"
+                                redirectsByRole={{ ADMIN: '/admin-dashboard', EMPLOYEE: '/employee-dashboard' }}
+                            >
                                 <Dashboard />
                             </ProtectedRoute>
                         } 
                     />
-<Route 
-    path="/admin-dashboard" 
-    element={
-        <ProtectedRoute>
-            <AdminDashboard />
-        </ProtectedRoute>
-    } 
-/>
+                    <Route 
+                        path="/admin-dashboard" 
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={['ADMIN']}
+                                redirectTo="/login"
+                                redirectsByRole={{ USER: '/dashboard', EMPLOYEE: '/employee-dashboard' }}
+                            >
+                                <AdminDashboard />
+                            </ProtectedRoute>
+                        } 
+                    />
+                    <Route 
+                        path="/employee-dashboard" 
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={['EMPLOYEE']}
+                                redirectTo="/login"
+                                redirectsByRole={{ ADMIN: '/admin-dashboard', USER: '/dashboard' }}
+                            >
+                                <EmployeeDashboard />
+                            </ProtectedRoute>
+                        } 
+                    />
                     {/* Redirect unknown routes to login */}
                     <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>

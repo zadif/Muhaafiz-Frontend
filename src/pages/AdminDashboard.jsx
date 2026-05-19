@@ -19,7 +19,8 @@ export default function AdminDashboard() {
     const handleCreateEmployee = async (e) => {
         e.preventDefault();
         try {
-            await signupEmployee(formData);
+           const response= await signupEmployee(formData);
+           console.log(response);
             setMessage({ text: 'Employee Created Successfully!', type: 'success' });
             // Clear form
             setFormData({ ...formData, firstName: '', lastName: '', cnic: '', phoneNumber: '', email: '', specialization: '', loginIdentifier: '', password: '' });
@@ -49,8 +50,18 @@ export default function AdminDashboard() {
                     <input type="text" name="lastName" placeholder="Last Name" value={formData.lastName} onChange={handleChange} required />
                     <input type="email" name="email" placeholder="Email Address" value={formData.email} onChange={handleChange} required />
                     <input type="text" name="phoneNumber" placeholder="Phone Number" value={formData.phoneNumber} onChange={handleChange} required />
+                   
                     <input type="text" name="cnic" placeholder="CNIC (12345-1234567-1)" value={formData.cnic} onChange={handleChange} required />
-                    <input type="text" name="specialization" placeholder="Specialization (e.g., Rescue, Medical)" value={formData.specialization} onChange={handleChange} required />
+                   
+ <select name="specialization" value={formData.specialization} onChange={handleChange} required style={{ padding: '8px' }}>
+                        <option value="">-- Select Specialization --</option>
+                        <option value="DIVER">Diver</option>
+                        <option value="DRIVER">Driver</option>
+                        <option value="FIREFIGHTER">Firefighter</option>
+                        <option value="MEDIC">Medic</option>
+                        <option value="SAR_SPECIALIST">SAR Specialist</option>
+                    </select>
+
                     <input type="text" name="loginIdentifier" placeholder="Login Username" value={formData.loginIdentifier} onChange={handleChange} required />
                     <input type="password" name="password" placeholder="Temporary Password" value={formData.password} onChange={handleChange} required />
                     

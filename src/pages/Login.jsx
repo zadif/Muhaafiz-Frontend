@@ -3,6 +3,20 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Navigate } from 'react-router-dom';
 
+const normalizeRoles = (userLike) => {
+    const rawRoles = userLike?.role ?? userLike?.roles ?? userLike?.authorities ?? '';
+    const roleList = Array.isArray(rawRoles) ? rawRoles : [rawRoles];
+
+    return roleList
+        .map((role) => {
+            if (typeof role === 'string') return role;
+            if (role && typeof role === 'object' && role.authority) return role.authority;
+            return '';
+        })
+        .filter(Boolean)
+        .map((role) => role.replace(/^ROLE_/, '').toUpperCase());
+};
+
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -12,25 +26,32 @@ export default function Login() {
     const { login, user } = useAuth();
     const navigate = useNavigate();
 
-    // IF ALREADY LOGGED IN, TELEPORT TO DASHBOARD
+   // IF ALREADY LOGGED IN, TELEPORT TO THE CORRECT DASHBOARD
     if (user) {
+        const roles = normalizeRoles(user);
+        if (roles.includes('ADMIN')) {
+            return <Navigate to="/admin-dashboard" replace />;
+        }
+        if (roles.includes('EMPLOYEE')) {
+            return <Navigate to="/employee-dashboard" replace />;
+        }
         return <Navigate to="/dashboard" replace />;
     }
-
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
         try {
-            // Get the decoded user info from our updated login function
             const loggedInUser = await login(email, password);
-            
-            // Check their role and redirect accordingly
-            if (loggedInUser.role === 'ADMIN' || loggedInUser.roles === 'ADMIN') {
-                navigate('/admin-dashboard'); 
+            const roles = normalizeRoles(loggedInUser);
+
+            if (roles.includes('ADMIN')) {
+                navigate('/admin-dashboard');
+            } else if (roles.includes('EMPLOYEE')) {
+                navigate('/employee-dashboard');
             } else {
-                navigate('/dashboard'); 
+                navigate('/dashboard');
             }
 
         } catch (err) {
@@ -53,7 +74,7 @@ export default function Login() {
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <input 
                     type="text" 
-                    placeholder="Email Address" 
+                    placeholder="Email or Login Identifier" 
                     value={email} 
                     onChange={(e) => setEmail(e.target.value)} 
                     required 

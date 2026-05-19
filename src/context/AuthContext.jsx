@@ -36,7 +36,12 @@ export const AuthProvider = ({ children }) => {
         setUser(decoded);
          return decoded;
     };
-
+// SIGNUP ACTION (Employee - Admin Only)
+    const signupEmployee = async (employeeData) => {
+        // Our Axios interceptor will automatically attach the Admin's JWT token here!
+        const response = await api.post('/api/employee/create', employeeData);
+        return response.data;
+    };
     const signupUser = async (userData) => {
         // userData must have: firstName, lastName, email, phoneNumber, cnic, city, password
         await api.post('/public/userSignup', userData);
@@ -50,7 +55,7 @@ export const AuthProvider = ({ children }) => {
     if (loading) return <div>Loading Application...</div>;
 
     return (
-        <AuthContext.Provider value={{ user, login, signupUser, logout }}>
+     <AuthContext.Provider value={{ user, login, signupUser, signupEmployee, logout }}>
             {children}
         </AuthContext.Provider>
     );
