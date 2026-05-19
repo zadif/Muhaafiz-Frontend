@@ -3,8 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Signup from './pages/Signup';
-// We will create these pages in the next step!
 import Login from './pages/Login';
+import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import EmployeeDashboard from './pages/EmployeeDashboard';
@@ -13,7 +13,8 @@ function App() {
         <AuthProvider>
             <Router>
                 <Routes>
-                    {/* Public Route */}
+                    {/* Public Routes */}
+                    <Route path="/" element={<Landing />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
 
@@ -54,8 +55,8 @@ function App() {
                             </ProtectedRoute>
                         } 
                     />
-                    {/* Redirect unknown routes to login */}
-                    <Route path="*" element={<Navigate to="/login" replace />} />
+                    {/* Redirect unknown routes to landing */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </Router>
         </AuthProvider>

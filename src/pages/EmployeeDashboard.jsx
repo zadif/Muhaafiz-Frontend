@@ -77,7 +77,13 @@ export default function EmployeeDashboard() {
     }, []);
 
     if (loading) {
-        return <div style={{ padding: '40px', fontFamily: 'sans-serif' }}>Loading employee dashboard...</div>;
+        return (
+            <div className="app-shell">
+                <div className="page">
+                    <div className="card">Loading employee dashboard...</div>
+                </div>
+            </div>
+        );
     }
 
     const profileName = profile
@@ -86,72 +92,83 @@ export default function EmployeeDashboard() {
     const profileIdentifier = profile?.email || profile?.loginIdentifier || profile?.username || user?.sub || 'N/A';
 
     return (
-        <div style={{ padding: '40px', fontFamily: 'sans-serif' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2>Employee Dashboard</h2>
-                <button
-                    onClick={() => {
-                        logout();
-                        navigate('/login');
-                    }}
-                    style={{ padding: '8px 15px' }}
-                >
-                    Log Out
-                </button>
-            </div>
+        <div className="app-shell">
+            <header className="site-header">
+                <div className="brand">Muhaafiz</div>
+                <div className="nav-links">
+                    <span className="pill">Employee</span>
+                    <span className="muted">{user?.sub}</span>
+                    <button
+                        className="button secondary"
+                        onClick={() => {
+                            logout();
+                            navigate('/login');
+                        }}
+                    >
+                        Log out
+                    </button>
+                </div>
+            </header>
 
-            <p>Logged in as: {user?.sub}</p>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+            <main className="page">
+                <section className="card dashboard-hero">
+                    <span className="eyebrow">Employee dashboard</span>
+                    <h1>Stay mission-ready</h1>
+                    <p className="lead">Your profile and assignments, organized for fast response.</p>
+                </section>
 
-            <div style={{ marginTop: '20px' }}>
-                <h3>My Profile</h3>
-                {profile ? (
-                    <div style={{ background: '#f4f4f4', padding: '15px', borderRadius: '6px' }}>
-                        <p><strong>Name:</strong> {profileName || 'N/A'}</p>
-                        <p><strong>Email or Identifier:</strong> {profileIdentifier}</p>
-                        <p><strong>Phone:</strong> {profile?.phoneNumber || 'N/A'}</p>
-                        <p><strong>CNIC:</strong> {profile?.cnic || 'N/A'}</p>
-                        <p><strong>Specialization:</strong> {profile?.specialization || 'N/A'}</p>
-                        <p><strong>Availability:</strong> {profile?.availabilityStatus || 'N/A'}</p>
-                        <details style={{ marginTop: '10px' }}>
-                            <summary>Raw profile data</summary>
-                            <pre style={{ background: '#fff', padding: '10px', borderRadius: '4px' }}>
-                                {JSON.stringify(profile, null, 2)}
-                            </pre>
-                        </details>
+                {error && <div className="notice error">{error}</div>}
+
+                <section className="section grid-2">
+                    <div className="card">
+                        <h3>My Profile</h3>
+                        {profile ? (
+                            <div>
+                                <p><strong>Name:</strong> {profileName || 'N/A'}</p>
+                                <p><strong>Email or Identifier:</strong> {profileIdentifier}</p>
+                                <p><strong>Phone:</strong> {profile?.phoneNumber || 'N/A'}</p>
+                                <p><strong>CNIC:</strong> {profile?.cnic || 'N/A'}</p>
+                            </div>
+                        ) : (
+                            <p className="muted">No profile data available.</p>
+                        )}
                     </div>
-                ) : (
-                    <p>No profile data available.</p>
-                )}
-            </div>
+                    <div className="card">
+                        <h3>Readiness</h3>
+                        <p className="muted">Specialization: {profile?.specialization || 'N/A'}</p>
+                        <p className="muted">Availability: {profile?.availabilityStatus || 'N/A'}</p>
+                        <p className="muted">Assigned missions: {missions.length}</p>
+                    </div>
+                </section>
 
-            <div style={{ marginTop: '20px' }}>
-                <h3>My Missions</h3>
-                {missions.length === 0 ? (
-                    <p>No missions assigned.</p>
-                ) : (
-                    missions.map((mission, index) => (
-                        <div
-                            key={mission?.id || index}
-                            style={{ background: '#f4f4f4', padding: '15px', borderRadius: '6px', marginTop: '10px' }}
-                        >
-                            <p style={{ marginTop: 0 }}>
-                                <strong>
-                                    {typeof mission === 'string'
-                                        ? mission
-                                        : mission?.name || mission?.title || mission?.missionName || `Mission ${index + 1}`}
-                                </strong>
-                            </p>
-                            <details>
-                                <summary>Raw mission data</summary>
-                                <pre style={{ background: '#fff', padding: '10px', borderRadius: '4px' }}>
-                                    {JSON.stringify(mission, null, 2)}
-                                </pre>
-                            </details>
+                <section className="section">
+                    <div className="section-header">
+                        <h2>My Missions</h2>
+                        <p className="lead">Assigned missions and field notes.</p>
+                    </div>
+                    {missions.length === 0 ? (
+                        <div className="card muted">No missions assigned.</div>
+                    ) : (
+                        <div className="grid-2">
+                            {missions.map((mission, index) => (
+                                <div key={mission?.id || index} className="card">
+                                    <p>
+                                        <strong>
+                                            {typeof mission === 'string'
+                                                ? mission
+                                                : mission?.name || mission?.title || mission?.missionName || `Mission ${index + 1}`}
+                                        </strong>
+                                    </p>
+                                    <details>
+                                        <summary>Raw mission data</summary>
+                                        <pre>{JSON.stringify(mission, null, 2)}</pre>
+                                    </details>
+                                </div>
+                            ))}
                         </div>
-                    ))
-                )}
-            </div>
+                    )}
+                </section>
+            </main>
         </div>
     );
 }

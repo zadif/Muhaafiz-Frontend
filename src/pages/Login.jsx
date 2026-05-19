@@ -1,7 +1,7 @@
 // src/pages/Login.jsx
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 
 const normalizeRoles = (userLike) => {
     const rawRoles = userLike?.role ?? userLike?.roles ?? userLike?.authorities ?? '';
@@ -37,7 +37,7 @@ export default function Login() {
         }
         return <Navigate to="/dashboard" replace />;
     }
-const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
@@ -66,50 +66,91 @@ const handleSubmit = async (e) => {
     };
 
     return (
-        <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc', borderRadius: '8px' }}>
-            <h2>Disaster Relief - Login</h2>
-            
-            {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
-            
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <input 
-                    type="text" 
-                    placeholder="Email or Login Identifier" 
-                    value={email} 
-                    onChange={(e) => setEmail(e.target.value)} 
-                    required 
-                    style={{ padding: '10px' }}
-                />
-                <input 
-                    type="password" 
-                    placeholder="Password" 
-                    value={password} 
-                    onChange={(e) => setPassword(e.target.value)} 
-                    required 
-                    style={{ padding: '10px' }}
-                />
-                
-                <button 
-                    type="submit" 
-                    disabled={loading}
-                    style={{ padding: '10px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                >
-                    {loading ? 'Logging in...' : 'Log In'}
-                </button>
-            </form>
+        <div className="app-shell">
+            <header className="site-header">
+                <div className="brand">Muhaafiz</div>
+                <nav className="nav-links">
+                    <Link className="text-link" to="/">Home</Link>
+                    <Link className="button secondary" to="/signup">Create account</Link>
+                </nav>
+            </header>
 
-            {/* ---> NEW CODE ADDED HERE <--- */}
-            <div style={{ marginTop: '20px', textAlign: 'center' }}>
-                <span>Don't have an account? </span>
-                <button 
-                    onClick={() => navigate('/signup')} 
-                    style={{ background: 'none', border: 'none', color: 'blue', cursor: 'pointer', textDecoration: 'underline' }}
-                >
-                    Sign up
-                </button>
-            </div>
-            {/* ------------------------------- */}
+            <main className="page auth-layout">
+                <section className="card form-card">
+                    <span className="eyebrow">Welcome back</span>
+                    <h2>Sign in to Muhaafiz</h2>
+                    <p className="muted">Access mission updates and coordination tools.</p>
 
+                    {error && <div className="notice error">{error}</div>}
+
+                    <form onSubmit={handleSubmit} className="form-grid">
+                        <label className="field">
+                            <span>Email or Login Identifier</span>
+                            <input
+                                className="input"
+                                type="text"
+                                placeholder="meeraaf or meeraaf@gmail.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </label>
+                        <label className="field">
+                            <span>Password</span>
+                            <input
+                                className="input"
+                                type="password"
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </label>
+
+                        <button type="submit" disabled={loading} className="button">
+                            {loading ? 'Logging in...' : 'Log in'}
+                        </button>
+                    </form>
+
+                    <div className="form-footer">
+                        <span className="muted">New to Muhaafiz?</span>
+                        <button
+                            type="button"
+                            className="button ghost"
+                            onClick={() => navigate('/signup')}
+                        >
+                            Request access
+                        </button>
+                    </div>
+                </section>
+
+                <aside className="card muted">
+                    <p className="eyebrow">Disaster readiness</p>
+                    <h3>Keep every responder in sync</h3>
+                    <p className="muted">
+                        Sign in to view mission assignments, availability status, and community updates in a calm,
+                        centralized space.
+                    </p>
+                    <div className="visual-list">
+                        <div className="visual-item">
+                            <div>
+                                <div className="pill">Assignments</div>
+                                <p><strong>Mission clarity</strong></p>
+                                <p className="muted">Know where to be and what to do.</p>
+                            </div>
+                            <span className="tag">Live</span>
+                        </div>
+                        <div className="visual-item">
+                            <div>
+                                <div className="pill">Readiness</div>
+                                <p><strong>Status checks</strong></p>
+                                <p className="muted">Availability and specialization at a glance.</p>
+                            </div>
+                            <span className="tag">Team</span>
+                        </div>
+                    </div>
+                </aside>
+            </main>
         </div>
     );
 }
