@@ -8,7 +8,8 @@ const api = axios.create({
 // Automatically attach token to requests
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
-    if (token) {
+    // Don't send token for public endpoints to avoid backend JWT filter 403 errors on invalid tokens
+    if (token && !config.url?.startsWith('/public')) {
         config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
